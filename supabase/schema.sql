@@ -15,6 +15,11 @@ create table if not exists public.news (
   constraint news_image_https check (image_url is null or image_url ~* '^https://')
 );
 
+-- CREATE TABLE IF NOT EXISTS does not change an existing table. This migration
+-- handles projects where public.news was created before the published flag.
+alter table public.news
+  add column if not exists published boolean not null default false;
+
 create table if not exists public.squad (
   id uuid primary key default gen_random_uuid(),
   full_name text not null check (char_length(full_name) between 1 and 120),
