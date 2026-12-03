@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d2a">
+  <meta name="description" content="Masters FC — My People, My Football. Follow club news, results, fixtures and the squad.">
+  <title>Masters FC | My People, My Football</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="sheets-config.js" defer></script>
+  <script src="fixtures-2026-27.js" defer></script>
+  <script src="crest.js" defer></script>
+  <script src="sheets-sync.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+  <header class="site-header">
+    <div class="utility"><div class="container utility-inner" id="ut"></div></div>
+    <div class="container header-inner">
+      <a class="logo" href="#home" aria-label="Masters FC home"><span id="hl" aria-hidden="true"></span><span>Masters FC</span></a>
+      <button id="mb" class="menu-toggle" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+      <nav id="nav" class="main-nav" aria-label="Main navigation"></nav>
+    </div>
+  </header>
+  <main id="app" tabindex="-1"><div class="container loading">Loading Masters FC…</div></main>
+  <footer class="site-footer"><div class="container footer-inner" id="foot"></div></footer>
+  <dialog id="dlg" aria-labelledby="dialog-title"></dialog>
+  <input type="file" id="pf" accept="image/*" hidden>
+  <noscript><p class="noscript">This site needs JavaScript enabled to display current club content.</p></noscript>
+</body>
+</html>

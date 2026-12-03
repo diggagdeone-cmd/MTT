@@ -69,4 +69,4 @@ This is a static website, not a database-backed application. It has no admin log
 
 ## Verification
 
-There is no build system or automated test suite. Manually check navigation, Match Centre tabs, fixture display, news dialogs, squad search, responsive layouts, and photo previews after changes. To test Google Sheets syncin
+There is no build system or automated test suite. Manually check navigation, Match Centre tabs, fixture display, news dialogs, squad search, responsive layouts, and photo previews after changes. To test Google Sheets syncing, serve the site over HTTP, configure a published CSV URL, and check the browser console for fetch errors.
