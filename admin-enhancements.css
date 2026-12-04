@@ -1,0 +1,12 @@
+#gallery-panel .gallery-admin-item{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:16px;align-items:center}
+.gallery-admin-thumb{width:112px;height:80px;object-fit:cover;border-radius:10px;background:#e6ebe7}
+.gallery-admin-item h3{margin:8px 0 0;font-size:1rem}
+.gallery-admin-list .item[hidden]{display:none}
+.gallery-form-preview{display:block;max-width:min(100%,360px);max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}
+.upload-field{margin:8px 0 14px;padding:12px;border:1px dashed #aab8ae;border-radius:10px;background:#f8faf8}
+.upload-field input{padding:8px 0}
+.upload-field small{display:block;margin-top:4px}
+.cms-pagination-wrap{margin:18px 0}
+.cms-pagination{display:flex;align-items:center;justify-content:center;gap:14px;color:#536158;font-size:.9rem}
+.cms-pagination .button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){#gallery-panel .gallery-admin-item{grid-template-columns:80px minmax(0,1fr)}.gallery-admin-thumb{width:80px;height:68px}.gallery-admin-item .item-actions{grid-column:1/-1}.cms-pagination{gap:8px;font-size:.8rem}}

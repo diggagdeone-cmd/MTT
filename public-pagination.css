@@ -1,0 +1,10 @@
+/* Additive public pagination styles; existing site layout remains in styles.css. */
+.public-pagination-wrap{margin:24px auto;text-align:center}
+.public-pagination{display:flex;align-items:center;justify-content:center;gap:16px}
+.public-pagination button:disabled{opacity:.45;cursor:not-allowed}
+.public-gallery{margin-top:24px}
+.public-gallery figure{margin:0;overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.08)}
+.public-gallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.public-gallery figcaption{padding:10px 14px;font-size:.92rem;color:#536158}
+.news-grid>[hidden]{display:none!important}
+@media(max-width:600px){.public-pagination{gap:8px}.public-pagination .button{padding:10px 14px}}

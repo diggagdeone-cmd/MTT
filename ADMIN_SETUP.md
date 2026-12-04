@@ -1,20 +1,23 @@
 # Masters FC admin setup
 
-The admin interface is `admin.html` on the `admin-ui` branch. It provides email/password sign-in, a News editor (create, edit, publish/draft and delete), and a Squad editor (add, edit, activate/deactivate and delete). Fixtures and results remain managed by Google Sheets.
+The admin interface is `admin.html` on the `admin-ui` branch. It provides email/password sign-in, News and Squad management, a Gallery manager, upload-or-URL photo inputs, and pagination (8 records per admin list page). Public News shows 6 stories per page; the public Gallery shows 12 photos per page.
 
 ## One-time Supabase setup
 
-1. Open the Supabase project already configured in `supabase-config.js`.
-2. In **SQL Editor**, run the contents of [`supabase/schema.sql`](supabase/schema.sql). This creates the `news` and `squad` tables, indexes, grants and row-level security policies.
-3. In **Authentication → Users**, create the admin user with the email/password they will use at `admin.html`. Keep public sign-up disabled.
-4. Assign `role: admin` to that user in **app_metadata** using a trusted Supabase admin/server process. The SQL policies trust only `app_metadata`, not user-editable metadata. Do not put a service-role key in website files. Sign the user out and back in after changing the role.
-5. Deploy the branch to the website host. Visit `/admin.html` to sign in. The existing public Supabase URL and publishable key are safe to expose; database policies enforce access.
+1. Open the Supabase project configured in `supabase-config.js`.
+2. In **SQL Editor**, run `supabase/schema.sql` if you have not already run it.
+3. Run `supabase/gallery.sql` in the same project. This creates the gallery table and the public `site-gallery` image bucket; only admin users can upload or change content.
+4. In **Authentication → Users**, create the admin user, then assign `role: admin` to `app_metadata` using a trusted Supabase admin/server process. Do not expose a service-role key in the browser.
+5. Deploy the `admin-ui` branch and visit `/admin.html`.
 
-The admin's daily workflow is: sign in, select **Add news** or **Add player**, fill in the form, and save. For photos, provide a publicly reachable HTTPS image URL. The public website reads published news and active squad members from Supabase; if the tables are empty or unavailable, it keeps showing its bundled fallback content. Images are linked by URL rather than uploaded by this first version.
+## Using the gallery and photos
 
-## Database and security notes
+Open the Gallery tab in the admin. Add a caption and either choose an image file (up to 5 MB) or paste a publicly reachable HTTPS image URL, then save. Published photos appear on the public `/#gallery` page. News and squad photos likewise accept uploads or image URLs. Uploads require the one-time `supabase/gallery.sql` setup. Photo links must point directly to an image, not a general webpage or a private drive link.
 
-- Run the schema only in the intended Supabase project.
-- RLS lets visitors read published news and active squad entries; only an authenticated user whose signed JWT has `app_metadata.role = 'admin'` can manage records.
-- Admin roles must be provisioned by a trusted owner/admin process, never by the browser. Do not expose a service-role key.
-- Review Supabase Auth email/password settings and configure the production site's allowed redirect URLs.
+The admin list pages show 8 items per page; the public News page shows 6 news stories (each with its own image) per page; the public Gallery page shows 12 photos per page. Pagination is responsive and controls are omitted where a list fits on one page.
+
+## Security
+
+- RLS lets visitors read published news, active squad entries, and published gallery photos. Only authenticated users with `app_metadata.role = 'admin'` can manage them.
+- The public `site-gallery` bucket serves images publicly, but its storage policies permit only admins to upload/update/delete files.
+- Never put a Supabase service-role key in client-side code.
