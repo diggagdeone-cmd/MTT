@@ -6,7 +6,8 @@
   const PER_PAGE = 10;
   let dbMatches = [], loaded = false, season = "", competition = "", page = 1, route = "", inRender = false;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  const allMatches = () => dbMatches.length ? dbMatches.map(row => ({...row,d:row.match_date,opp:row.opponent,ha:row.home_away,v:row.venue||"TBC",t:row.kick_off||"Time TBC",c:row.competition||"League",gf:row.masters_goals,ga:row.opponent_goals,artwork_url:row.artwork_url,status:row.status,season:row.season})) : [...(window.D?.upcoming||[]).map(item=>({...item,status:"upcoming",artwork_url:item.artwork_url||item.img||""})),...(window.D?.results||[]).map(item=>({...item,status:"completed",gf:item.gf,ga:item.ga}))];
+  const bundled = () => typeof D !== "undefined" ? D : {};
+  const allMatches = () => dbMatches.length ? dbMatches.map(row => ({...row,d:row.match_date,opp:row.opponent,ha:row.home_away,v:row.venue||"TBC",t:row.kick_off||"Time TBC",c:row.competition||"League",gf:row.masters_goals,ga:row.opponent_goals,artwork_url:row.artwork_url,status:row.status,season:row.season})) : [...(bundled().upcoming||[]).map(item=>({...item,status:"upcoming",artwork_url:item.artwork_url||item.img||""})),...(bundled().results||[]).map(item=>({...item,status:"completed",gf:item.gf,ga:item.ga}))];
   const fmtDate = value => {const date=new Date(`${value}T12:00:00`);return Number.isNaN(date.getTime())?value:date.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});};
   const todayMalawi = () => new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Blantyre",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const nextMatch = () => allMatches().filter(item=>item.status==="upcoming"&&item.d>=todayMalawi()).sort((a,b)=>a.d.localeCompare(b.d)||String(a.t||"").localeCompare(String(b.t||"")))[0];
