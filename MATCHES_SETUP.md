@@ -1,13 +1,13 @@
 # Fixture and result management
 
-The admin Matches tab shows the complete season schedule in one date-ordered table. Import league fixtures in bulk from CSV, and add cup ties or friendlies individually. The CSV importer previews and validates rows, skips exact duplicates, and warns about date clashes; it never replaces or postpones existing records.
+The Matches area is organized as a season-management workspace with separate **League**, **Cups**, **Friendlies**, and **All matches** views. Every fixture and its result remain together in one date-ordered schedule. Choose a season, search by opponent/competition, review season summary counts, and manage postponements without creating duplicate records.
 
-Each fixture appears in the same table as its result. Before the scheduled kickoff, admins can edit fixture details or postpone it. Result entry is locked until after the kickoff time in Malawi (`Africa/Blantyre`); if no kickoff time is recorded, it unlocks after that match date ends. After it unlocks, use **Enter result** or **Edit result** to record/change both scores. Supabase enforces this rule as well as the admin interface.
+Use the CSV importer to add a full league fixture list in one upload. Required columns are `date`, `opponent`, and `home_away` (`H` or `A`); optional columns include `season`, `competition_type` (`league`, `cup`, or `friendly`), `competition`, `time`, and `venue`. Cup ties can also be added individually as details are confirmed. The importer validates rows, skips exact duplicates, and warns about date clashes; it never overwrites existing matches.
 
-The public Match Centre reads Supabase `public.matches`, groups by season and competition, and sorts by match date. The nearest upcoming fixture is shown on the homepage. Google Sheets feeds are disconnected. Keep the original sheets until the complete fixture list has been checked and imported.
+Before scheduled kickoff, admins can edit fixture details or postpone the match. Result entry is locked until after the scheduled kickoff in Malawi (`Africa/Blantyre`); if no time is recorded, it unlocks after matchday ends. Supabase enforces this rule. The public Match Centre uses the same Supabase schedule, and the nearest upcoming fixture is featured on the homepage.
 
 ## Apply the updated database schema
 
-Because the Matches table was already created, rerun the updated `supabase/matches.sql` in the same Supabase SQL Editor project. It is designed to be rerun: it adds/upgrades the trigger and schema without deleting fixture data. The existing `site-gallery` bucket from `supabase/gallery.sql` is used for match artwork uploads.
+Rerun `supabase/matches.sql` in the same Supabase SQL Editor project to add `competition_type` and its index. The migration preserves existing match data and categorizes existing competition names where possible. After it succeeds, refresh the admin page.
 
-Only authenticated users with `app_metadata.role = 'admin'` can add, edit or delete matches. Never expose a Supabase service-role key in browser code.
+Google Sheets feeds are disconnected. Keep the original sheets until the complete schedule has been checked and imported. Match artwork uploads use the existing `site-gallery` bucket from `supabase/gallery.sql`. Only authenticated users with `app_metadata.role = 'admin'` can manage matches; never expose a service-role key in browser code.
