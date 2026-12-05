@@ -1,72 +1,53 @@
 # Masters FC website
 
-A responsive static website for Masters FC, built with plain HTML, CSS, and JavaScript. It can be hosted on GitHub Pages or another static host without a build step.
+A responsive static website for Masters FC, built with plain HTML, CSS, and JavaScript. GitHub Pages serves the public site and the admin interface; Supabase provides persistent news, squad, gallery, and fixtures/results content. There is no application build step.
 
 ## Run locally
 
-1. Clone or download this repository.
-2. Open `index.html` in a browser, or serve the project directory with a local server:
+From the repository root, start a local HTTP server:
 
-   ```bash
-   python -m http.server 8000
-   ```
+```bash
+python -m http.server 8000
+```
 
-3. Visit `http://localhost:8000`.
+Open <http://localhost:8000>. The public site can render its bundled content without Supabase. Live CMS content and admin sign-in require the project URL and publishable key in `supabase-config.js`, plus the Supabase schema and policies described in the setup guides.
 
-## Fixtures and results
+## Public site and content
 
-The 2026/27 Masters FC fixture list is in `fixtures-2026-27.js`. It is loaded by `index.html` after `data.js`, and provides the fallback upcoming fixtures for the home page and Match Centre. The current dates and kick-off times were transcribed from the Flashscore screenshot supplied by the site owner; check SULOM or the club for changes before matchday.
+- `index.html` is the public site shell and loads its styles and scripts.
+- `app.js` renders the Home, Match Centre, Squad, News, About, Partners, and Contact views.
+- `data.js` contains bundled presentation content and fallback news, squad, results, and contact information. Replace provisional or unverified club details with club-confirmed information.
+- `fixtures-2026-27.js` provides bundled upcoming fixtures when live match data is unavailable.
+- `content-live.js` replaces bundled News and Squad content with published/active Supabase records when those requests succeed, including when a table is intentionally empty. If a request fails, bundled content remains as a temporary fallback.
+- `matches-public.js` loads live fixtures/results for Match Centre and updates the home-page Next Match card. `public-pagination.js` handles public News/Gallery pagination and live Gallery content.
 
-To update the static list, edit `fixtures-2026-27.js` and keep dates in `YYYY-MM-DD` format. `ha` is `H` for home and `A` for away. The venue can be `TBC` until confirmed.
+Google Sheets fixture syncing has been disconnected. Fixtures and results are managed through the Supabase Matches workspace; do not use the legacy Sheets instructions or files as the current workflow.
 
-### Optional Google Sheets sync
+## Admin and Supabase setup
 
-The site includes a Google Sheets CSV synchronizer in `app.js`. To connect it:
+The admin page is `admin.html` and is deployed with the `admin-ui` branch. It supports authorized admin sign-in and management of News, Squad, Gallery, and Matches. Setup steps, required SQL migrations, photo uploads, and the trusted admin-role procedure are documented in:
 
-1. Copy `fixtures-template.csv` into a Google Sheet (or create a sheet with the same column headers).
-2. Use **File → Share → Publish to web**, select the sheet containing the match data, choose **Comma-separated values (.csv)**, and publish it.
-3. Copy the published CSV URL.
-4. In `data.js`, set `sheetUrl` to that URL, for example:
+- [`ADMIN_SETUP.md`](ADMIN_SETUP.md)
+- [`MATCHES_SETUP.md`](MATCHES_SETUP.md)
+- [`supabase/schema.sql`](supabase/schema.sql)
+- [`supabase/gallery.sql`](supabase/gallery.sql)
+- [`supabase/matches.sql`](supabase/matches.sql)
 
-   ```js
-   sheetUrl: "https://docs.google.com/spreadsheets/d/e/EXAMPLE/pub?output=csv",
-   ```
+The browser key in `supabase-config.js` is a public publishable key; database access must remain protected by Row Level Security. Never put a Supabase secret or service-role key in browser code. Admin authorization is based on the trusted `app_metadata.role = 'admin'` claim.
 
-5. Save and deploy the site. The browser fetches the published CSV on page load; when valid match rows are returned, they replace the static results and upcoming fixture lists.
+## Contact form and uploads
 
-The expected headers are `date`, `opponent`, `home_away`, `venue`, `competition`, `time`, `masters_goals`, and `opponent_goals`. Leave the two goal columns blank for upcoming fixtures. Enter both goals for a completed match. Dates may be `YYYY-MM-DD` or `DD/MM/YYYY`; use `H` or `A` in `home_away`.
+The Contact form is a front-end demonstration and does not send or store messages; do not enter sensitive information there. Admin gallery uploads are stored in the public `site-gallery` bucket and limited to 5 MB per image. Temporary photo previews in the public site are local to the visitor and are not uploaded.
 
-**Privacy note:** Publishing a Google Sheet makes its published data publicly accessible. Do not put private information in it. The site does not currently have a connected spreadsheet URL by default; add your published CSV URL to `D.sheetUrl` to turn on live syncing. If syncing fails, the static data remains available and a warning is written to the browser console.
+## Security and accessibility
 
-## Edit other content
+- Dynamic content is escaped before rendering; image and link addresses are restricted to HTTPS or same-origin relative URLs.
+- Supabase Row Level Security policies allow public reads only for published news, active squad entries, published gallery entries, and match data; administrative writes require the admin role.
+- The site includes semantic landmarks, keyboard-visible focus, a skip link, accessible navigation, reduced-motion support, and a dialog for news details.
+- Configure suitable security headers at the host where available. Never expose a service-role key.
 
-Edit `data.js` for club information, results, squad, sponsors, news, statistics, and image filenames. Keep media files in the repository root unless you update their paths in the data. Replace the provisional contact details, venue, squad details, and unverified claims with information confirmed by the club.
+## Verification and capacity
 
-Photo slots let a visitor preview an image from their own device. The preview is temporary: it is not uploaded, saved, or visible to other visitors.
+There is no package manifest, build system, or automated test suite in this repository. After changes, manually check public navigation, Match Centre fixtures/results, home Next Match, News, Squad search, Gallery pagination, admin sign-in and edits, and mobile layouts. Check the browser console and Network panel for failed assets and Supabase requests.
 
-## Functional limits
-
-This is a static website, not a database-backed application. It has no admin login, persistent content management, or working contact-form backend. Google Sheets syncing is read-only from the published CSV and requires a public published URL.
-
-## Security and accessibility notes
-
-- Dynamic content is HTML-escaped before rendering; image and link addresses are restricted to HTTPS or same-origin relative URLs.
-- External news links use `rel="noopener noreferrer"`.
-- Temporary image previews are limited to image MIME types up to 5 MB and are never uploaded.
-- The site includes semantic landmarks, keyboard-visible focus, a skip link, accessible navigation and tabs, reduced-motion support, and dialog-based news details.
-- Configure the hosting provider to serve HTTPS and suitable security headers such as Content-Security-Policy and X-Content-Type-Options.
-
-## Main files
-
-- `index.html` — document shell and script loading order
-- `styles.css` — responsive visual system
-- `app.js` — rendering, navigation, interactions, and optional Sheets CSV sync
-- `data.js` — editable club content and optional `sheetUrl`
-- `fixtures-2026-27.js` — 2026/27 fallback fixture list
-- `fixtures-template.csv` — headers/sample rows for Google Sheets
-- `crest.js` — club crest rendering
-- `stats.js` — retained, disabled stats-trial placeholder
-
-## Verification
-
-There is no build system or automated test suite. Manually check navigation, Match Centre tabs, fixture display, news dialogs, squad search, responsive layouts, and photo previews after changes. To test Google Sheets syncing, serve the site over HTTP, configure a published CSV URL, and check the browser console for fetch errors.
+The public HTML, CSS, JavaScript, and bundled assets are statically hosted and can benefit from the hosting CDN. Supabase serves live CMS reads and admin writes, so actual peak capacity depends on the Supabase project plan, database limits, image bandwidth, and request volume. No production load test has been run; do not assume a visitor/concurrency limit without a measured test against a defined target.
