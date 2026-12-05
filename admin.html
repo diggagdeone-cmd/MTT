@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="admin-enhancements.css">
+  <link rel="stylesheet" href="admin-brand.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
   <script src="admin.js" defer></script>
@@ -19,8 +20,8 @@
 <body>
   <main class="admin-shell">
     <header class="admin-header">
-      <a class="brand" href="index.html">Masters FC <span>CONTENT ADMIN</span></a>
-      <a href="index.html">View public website ↗</a>
+      <a class="brand" href="index.html"><img class="admin-crest" src="masters_fc_logo.svg" alt=""><span class="brand-copy">Masters FC <small>CLUB CONTENT STUDIO</small></span></a>
+      <a class="public-site-link" href="index.html">View public website <span aria-hidden="true">↗</span></a>
     </header>
     <section id="login-panel" class="panel login-panel" aria-labelledby="login-title">
       <p class="eyebrow">Secure club content management</p>
@@ -85,7 +86,7 @@
 
       <section id="gallery-panel" class="panel content-panel" hidden>
         <div class="section-heading"><div><p class="eyebrow">Matchday and club moments</p><h2>Gallery</h2></div><button id="new-gallery" type="button" class="button">＋ Add photo</button></div>
-        <p class="muted">Photos are shown in the public Gallery page when marked as published. Upload an image or paste a public HTTPS image URL.</p>
+        <p class="muted">Photos appear in the public Gallery when published. Upload an image or paste a public HTTPS image URL.</p>
         <form id="gallery-form" class="editor" hidden>
           <h3 id="gallery-form-title">Add a gallery photo</h3>
           <input type="hidden" name="id">
@@ -98,8 +99,7 @@
         </form>
         <div id="gallery-list" class="item-list gallery-admin-list" aria-live="polite"></div>
       </section>
-
-      <aside class="help-note"><strong>Fixtures and results:</strong> use the Matches tab to manage league, cup and friendly games, and schedule next-match artwork.</aside>
+      <aside class="help-note"><strong>Fixtures and results:</strong> use Matches to manage the Supabase schedule, including league, cup and friendly games. Upcoming games are ordered automatically by date.</aside>
     </section>
   </main>
 </body>

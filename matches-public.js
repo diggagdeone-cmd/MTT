@@ -10,13 +10,13 @@
   const fmtDate = value => { const date = new Date(`${value}T12:00:00`); return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }); };
   const nextMatch = () => allMatches().filter(item => item.status === "upcoming" && item.match_date >= new Date().toISOString().slice(0, 10)).sort((a,b) => a.match_date.localeCompare(b.match_date))[0];
   function ensureNav() { if (!nav || nav.querySelector('a[href="#gallery"]')) return; const link = document.createElement("a"); link.href = "#gallery"; link.textContent = "Gallery"; nav.insertBefore(link, nav.querySelector('a[href="#partners"]') || null); }
-  function injectArtwork() {
+  function updateHomeNextMatch() {
     if ((location.hash || "#home") !== "#home") return;
-    const item = nextMatch(), hero = app.querySelector(".hero");
-    if (!item?.artwork_url || !hero || app.querySelector("[data-live-match-art]")) return;
-    const section = document.createElement("section"); section.dataset.liveMatchArt = "true";
-    section.innerHTML = `<div class="container live-match-art"><div><span class="badge">Next match</span><h2>${esc(item.home_away === "H" ? "Masters FC" : item.opponent)} vs ${esc(item.home_away === "H" ? item.opponent : "Masters FC")}</h2><p>${esc(fmtDate(item.match_date))} · ${esc(item.competition)}</p><p>${esc(item.venue || "Venue TBC")}${item.kick_off ? ` · ${esc(item.kick_off)}` : ""}</p></div><img src="${esc(item.artwork_url)}" alt="Matchday artwork for Masters FC vs ${esc(item.opponent)}" loading="lazy"></div></section>`;
-    hero.after(section);
+    const item = nextMatch();
+    const badge = [...app.querySelectorAll(".badge")].find(el => el.textContent.trim().toLowerCase() === "next fixture" || el.textContent.trim().toLowerCase() === "next match");
+    const card = badge?.closest("article");
+    if (!card) return;
+    card.innerHTML = item ? `<span class="badge">Next match</span><div class="match-teams"><strong>${esc(item.home_away === "H" ? "Masters FC" : item.opponent)}</strong><span>vs</span><strong>${esc(item.home_away === "H" ? item.opponent : "Masters FC")}</strong></div><p>${esc(fmtDate(item.match_date))} · ${esc(item.competition)}</p><p class="muted">${esc(item.venue || "Venue TBC")}${item.kick_off ? ` · ${esc(item.kick_off)}` : ""}</p>${item.artwork_url ? `<img class="home-next-art" src="${esc(item.artwork_url)}" alt="Matchday artwork for Masters FC vs ${esc(item.opponent)}" loading="lazy">` : ""}<a class="button dark" href="#fixtures">All fixtures &amp; results</a>` : `<span class="badge">Next match</span><p>Fixture to be confirmed.</p><a class="button dark" href="#fixtures">All fixtures &amp; results</a>`;
   }
   function render() {
     if (!app || (location.hash || "#home") !== "#fixtures" || !loaded || inRender) return;
@@ -40,13 +40,13 @@
   async function load() {
     if (client) {
       const { data, error } = await client.from("matches").select("id,season,competition,opponent,home_away,match_date,kick_off,venue,status,masters_goals,opponent_goals,artwork_url").order("match_date", { ascending: false });
-      if (error) console.warn("Match schedule unavailable; using bundled fixtures and results.", error); else dbMatches = data || [];
+      if (error) console.warn("Supabase matches unavailable; showing bundled matches as a temporary fallback.", error); else dbMatches = data || [];
     }
-    loaded = true; render(); injectArtwork();
+    loaded = true; render(); updateHomeNextMatch();
   }
   document.addEventListener("change", event => { if (event.target.id === "public-season") { season = event.target.value; competition = ""; page = 1; render(); } else if (event.target.id === "public-competition") { competition = event.target.value; page = 1; render(); } });
   document.addEventListener("click", event => { const button = event.target.closest("[data-match-page]"); if (button && !button.disabled) { page = Number(button.dataset.matchPage); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } });
-  window.addEventListener("hashchange", () => { const next = (location.hash || "#home").slice(1); if (next !== route) { route = next; page = 1; } ensureNav(); setTimeout(() => { render(); injectArtwork(); }, 0); });
-  new MutationObserver(() => { if ((location.hash || "#home") === "#home") injectArtwork(); }).observe(app, { childList: true });
+  window.addEventListener("hashchange", () => { const next = (location.hash || "#home").slice(1); if (next !== route) { route = next; page = 1; } ensureNav(); setTimeout(() => { render(); updateHomeNextMatch(); }, 0); });
+  new MutationObserver(() => { if ((location.hash || "#home") === "#home") updateHomeNextMatch(); }).observe(app, { childList: true });
   ensureNav(); load();
 })();
