@@ -1,0 +1,23 @@
+/* Fixtures and results: clean, readable table with eight matches per page. */
+.match-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.match-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+.match-table th, .match-table td { padding: 14px 18px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.match-table thead { background: var(--g); color: #fff; }
+.match-table th { font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; }
+.match-table tbody tr:last-child td { border-bottom: 0; }
+.match-table tbody tr:nth-child(even) { background: var(--soft); }
+.match-table td:first-child { white-space: nowrap; font-weight: 700; }
+.match-table td:last-child { white-space: nowrap; }
+.match-pagination { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 18px 0 0; }
+.match-pagination button { border: 1px solid var(--line); border-radius: 6px; padding: 9px 16px; color: var(--tx); background: var(--bg); font: inherit; font-weight: 700; cursor: pointer; }
+.match-pagination button:hover:not(:disabled), .match-pagination button:focus-visible { background: var(--g); color: #fff; }
+.match-pagination button:disabled { opacity: .45; cursor: not-allowed; }
+.match-pagination [data-page-status] { min-width: 100px; text-align: center; font-size: .9rem; }
+/* Moderately sized gallery photos: landscape thumbnails with a consistent crop. */
+.gallery { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: clamp(14px, 2vw, 22px); }
+.gallery figure { aspect-ratio: 16 / 10; }
+@media (max-width: 560px) {
+  .match-table th, .match-table td { padding: 12px; }
+  .match-pagination { gap: 10px; }
+  .match-pagination button { padding: 8px 12px; }
+}
