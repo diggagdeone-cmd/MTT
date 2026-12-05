@@ -1,6 +1,4 @@
--- Run once in Supabase SQL Editor for the project configured in supabase-config.js.
--- Stores all competitions and seasons together; admins alone can create or edit records.
-
+-- Matches schema for Supabase. Safe to rerun to apply/update the schema and result lock.
 create table if not exists public.matches (
   id uuid primary key default gen_random_uuid(),
   season text not null check (char_length(season) between 4 and 20),
@@ -19,23 +17,52 @@ create table if not exists public.matches (
   constraint completed_match_has_score check (status <> 'completed' or (masters_goals is not null and opponent_goals is not null))
 );
 
+-- Add missing fields/constraints when upgrading a previously-created matches table.
+alter table public.matches add column if not exists kick_off time;
+alter table public.matches add column if not exists artwork_url text;
+alter table public.matches drop constraint if exists completed_match_has_score;
+alter table public.matches add constraint completed_match_has_score
+  check (status <> 'completed' or (masters_goals is not null and opponent_goals is not null));
 create index if not exists matches_season_date_idx on public.matches (season, match_date desc);
 create index if not exists matches_status_date_idx on public.matches (status, match_date asc);
+
+-- Enforce the result lock in the database, not just in the admin UI. Uses Malawi local time.
+create or replace function public.enforce_match_result_after_kickoff()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+declare
+  scheduled_at timestamptz;
+begin
+  if new.status = 'completed' then
+    if new.masters_goals is null or new.opponent_goals is null then
+      raise exception 'Enter both scores before saving a completed result.';
+    end if;
+    scheduled_at := (new.match_date + coalesce(new.kick_off, time '23:59:59')) at time zone 'Africa/Blantyre';
+    if statement_timestamp() < scheduled_at then
+      raise exception 'The result can only be entered after the scheduled kickoff in Malawi time.';
+    end if;
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists matches_result_after_kickoff on public.matches;
+create trigger matches_result_after_kickoff
+before insert or update of status, match_date, kick_off, masters_goals, opponent_goals
+on public.matches
+for each row execute function public.enforce_match_result_after_kickoff();
 
 alter table public.matches enable row level security;
 grant select on public.matches to anon, authenticated;
 grant insert, update, delete on public.matches to authenticated;
-
 drop policy if exists "Public can read matches" on public.matches;
-create policy "Public can read matches" on public.matches
-  for select to anon, authenticated using (true);
+create policy "Public can read matches" on public.matches for select to anon, authenticated using (true);
 drop policy if exists "Admins can insert matches" on public.matches;
-create policy "Admins can insert matches" on public.matches
-  for insert to authenticated with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+create policy "Admins can insert matches" on public.matches for insert to authenticated with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 drop policy if exists "Admins can update matches" on public.matches;
-create policy "Admins can update matches" on public.matches
-  for update to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
-  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+create policy "Admins can update matches" on public.matches for update to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin') with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 drop policy if exists "Admins can delete matches" on public.matches;
-create policy "Admins can delete matches" on public.matches
-  for delete to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+create policy "Admins can delete matches" on public.matches for delete to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
