@@ -1,0 +1,7 @@
+/* Import UI for the Matches admin. */
+.match-import{margin:18px 0;padding:16px 18px;border:1px solid #dfe9e1;border-radius:12px;background:#f8fbf8}
+.match-import summary{font-weight:700;color:#0b3d2a;cursor:pointer}
+.match-import-content{padding-top:10px}
+.match-import-content code{padding:2px 5px;border-radius:4px;background:#e9f0eb}
+.match-import-content input[type=file]{display:block;margin:10px 0 16px}
+.import-warnings{padding:10px 12px;border-left:3px solid #c79224;background:#fff9e9}
