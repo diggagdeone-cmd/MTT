@@ -13,7 +13,8 @@
     gf: ["masters_goals", "masters_fc_goals", "goals_for", "goals_scored", "gf", "home_goals"],
     ga: ["opponent_goals", "goals_against", "ga", "away_goals"],
     score: ["score", "result", "full_time_score", "full_time", "ft", "scoreline"],
-    match: ["match", "fixture", "teams"]
+    match: ["match", "fixture", "teams"],
+    artwork: ["artwork", "artwork_url", "image", "image_url", "photo", "photo_url"]
   };
   const normalize = value => String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
   function parseCSV(raw) {
@@ -38,7 +39,7 @@
     const s = String(value || "").trim();
     let m = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
     if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
-    m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+    m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
     if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
     const month = s.match(/^(\d{1,2})[- ]([A-Za-z]{3,})[- ,]+(\d{4})/);
     if (month) {
@@ -97,14 +98,15 @@
         [gf, ga] = ha === "H" ? [a, b] : [b, a];
       }
       if (headers.includes("home_score") && headers.includes("away_score")) {
-        const hs = Number(get(row, "home_score")), as = Number(get(row, "away_score"));
+        const hs = Number(row[headers.indexOf("home_score")]), as = Number(row[headers.indexOf("away_score")]);
         if (Number.isFinite(hs) && Number.isFinite(as)) [gf, ga] = ha === "H" ? [hs, as] : [as, hs];
       }
       return {
         d, opp, ha, gf, ga,
         v: get(row, "venue") || "TBC",
         c: get(row, "competition") || "FDH Bank Premiership",
-        t: get(row, "time") || "TBC"
+        t: get(row, "time") || "TBC",
+        artwork: get(row, "artwork")
       };
     }).filter(match => match.d && match.opp);
   }
@@ -127,7 +129,7 @@
     let changed = false;
     const fixtures = fetched[0], results = fetched[1];
     if (fixtures.status === "fulfilled" && fixtures.value.length) {
-      D.upcoming = fixtures.value.filter(m => m.gf === null || m.ga === null).map(({d,opp,ha,v,t,c}) => ({d,opp,ha,v,t,c}));
+      D.upcoming = fixtures.value.filter(m => m.gf === null || m.ga === null).map(({d,opp,ha,v,t,c,artwork}) => ({d,opp,ha,v,t,c,artwork}));
       changed = true;
     } else if (fixtures.status === "rejected") console.warn("Fixture Sheet sync failed; retaining saved/cached fixtures.", fixtures.reason);
     if (results.status === "fulfilled" && results.value.length) {
@@ -139,7 +141,6 @@
     let previous = "";
     try { previous = localStorage.getItem(CACHE_KEY) || ""; localStorage.setItem(CACHE_KEY, snapshot); }
     catch (error) { console.warn("Could not cache Google Sheets match data.", error); }
-    // Reload only when sheet data changed, so app.js rebuilds its initial result snapshot from the updated data.
     if (previous && previous !== snapshot) window.location.reload();
     else if (!previous) window.location.reload();
     else window.dispatchEvent(new Event("hashchange"));
